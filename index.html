@@ -1,0 +1,523 @@
+Ajoyib tanlov! Bolalar uchun kodni o'qish qulay bo'lishi uchun men maxsus "qora ekran" (kod bloki)
+dizaynini ham qo'shdim, shunda JavaScript kodlari xuddi haqiqiy dasturlash muhitidagi kabi chiroyli
+ko'rinadi. Oldingi barcha funksiyalar (bitta savol ko'rinishi, "Oldingi", "Keyingi" tugmalari) o'z
+joyida qoldi. Mana tayyor va yangilangan kod: ```html
+<!doctype html>
+<html lang="uz">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>JavaScript Bo'yicha Test</title>
+		<style>
+			:root {
+				--primary: #f7df1e; /* JavaScript sariq rangi */
+				--secondary: #323330;
+				--background: #f7f9fc;
+				--card-bg: #ffffff;
+				--text-color: #2d3436;
+			}
+
+			body {
+				font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+				background-color: var(--background);
+				color: var(--text-color);
+				margin: 0;
+				padding: 20px;
+				line-height: 1.6;
+			}
+
+			.container {
+				max-width: 800px;
+				margin: 0 auto;
+			}
+
+			.header {
+				text-align: center;
+				background: var(--card-bg);
+				padding: 20px;
+				border-radius: 20px;
+				box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+				margin-bottom: 20px;
+				border-top: 8px solid var(--primary);
+			}
+
+			h1 {
+				color: var(--secondary);
+				font-size: 2.2rem;
+				margin: 0;
+			}
+
+			.progress {
+				text-align: center;
+				font-size: 1.2rem;
+				font-weight: bold;
+				color: #555;
+				margin-bottom: 20px;
+			}
+
+			/* Kod ko'rinishi uchun maxsus dizayn */
+			.code-block {
+				background-color: #282a36;
+				color: #f8f8f2;
+				padding: 15px;
+				border-radius: 10px;
+				font-family: 'Courier New', Courier, monospace;
+				font-size: 1.1rem;
+				margin: 15px 0;
+				overflow-x: auto;
+				border-left: 4px solid var(--primary);
+			}
+
+			.question-card {
+				display: none;
+				background: var(--card-bg);
+				padding: 25px;
+				border-radius: 20px;
+				box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+				margin-bottom: 25px;
+				border-left: 6px solid var(--primary);
+				animation: fadeIn 0.3s ease-in-out;
+			}
+
+			.question-card.active {
+				display: block;
+			}
+
+			@keyframes fadeIn {
+				from {
+					opacity: 0;
+					transform: translateX(10px);
+				}
+				to {
+					opacity: 1;
+					transform: translateX(0);
+				}
+			}
+
+			.question-title {
+				font-size: 1.2rem;
+				font-weight: 700;
+				margin-bottom: 15px;
+				color: #333;
+			}
+
+			.options {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+
+			.option-label {
+				display: flex;
+				align-items: center;
+				padding: 15px;
+				background: #f8fafc;
+				border: 2px solid #e2e8f0;
+				border-radius: 12px;
+				cursor: pointer;
+				transition: all 0.2s ease;
+				font-size: 1.05rem;
+			}
+
+			.option-label:hover {
+				border-color: var(--primary);
+				background: #fffaeb;
+			}
+
+			input[type='radio'] {
+				margin-right: 15px;
+				transform: scale(1.4);
+				cursor: pointer;
+				accent-color: var(--secondary);
+			}
+
+			.btn-container {
+				display: flex;
+				margin-bottom: 50px;
+			}
+
+			.action-btn {
+				padding: 18px 30px;
+				color: white;
+				font-size: 1.2rem;
+				font-weight: bold;
+				border: none;
+				border-radius: 15px;
+				cursor: pointer;
+				transition:
+					background 0.3s,
+					transform 0.2s;
+				box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+			}
+
+			.action-btn:active {
+				transform: scale(0.98);
+			}
+
+			#prevBtn {
+				background: #95a5a6;
+				display: none;
+			}
+
+			#prevBtn:hover {
+				background: #7f8c8d;
+			}
+
+			#nextBtn {
+				background: var(--secondary);
+				margin-left: auto;
+			}
+
+			#nextBtn:hover {
+				background: #1a1a1a;
+			}
+
+			#submitBtn {
+				display: none;
+				background: #27ae60;
+				margin-left: auto;
+			}
+
+			#submitBtn:hover {
+				background: #2ecc71;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<div class="header">
+				<h1>⚡ JavaScript Bo'yicha Test</h1>
+				<p>Bo'lajak dasturchilar uchun qiziqarli savollar!</p>
+			</div>
+
+			<div class="progress" id="progressText">Savol 1 / 10</div>
+
+			<form id="quizForm">
+				<div class="question-card">
+					<div class="question-title">1. Bizda uchta rangdan iborat massiv (ro'yxat) bor:</div>
+					<div class="code-block">
+						let colors = ["Qizil", "Ko'k", "Yashil"]; console.log(colors[3]);
+					</div>
+					<div class="question-title">
+						Massivda 3 ta element bor. Konsol (ekran) aynan nimani ko'rsatadi?
+					</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q1" value="A" /> A) "Yashil", chunki bu sanaganda uchinchi
+							rang.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q1" value="B" /> B) Xatolik beradi, chunki biz ro'yxatda
+							yo'q narsani so'rayapmiz.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q1" value="C" /> C) undefined, chunki sanash noldan (0, 1,
+							2) boshlanadi va u yerda 3-raqam umuman yo'q.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q1" value="D" /> D) "Qizil", chunki sanash aylanib, yana
+							boshiga qaytadi.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">2. Biz so'zni katta harflar bilan yozmoqchimiz:</div>
+					<div class="code-block">let word = "mushuk"; word.toUpperCase(); console.log(word);</div>
+					<div class="question-title">Konsolda qanday natija chiqadi?</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q2" value="A" /> A) "MUSHUK" so'zi katta harflar bilan
+							chiqadi, chunki buyruq to'g'ri ishladi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q2" value="B" /> B) "mushuk" so'zi kichkina harflar bilan
+							chiqadi, chunki biz natijani o'zgaruvchiga qayta saqlab qo'ymadik.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q2" value="C" /> C) "Mushuk" so'zi faqat birinchi harfi
+							katta bo'lib chiqadi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q2" value="D" /> D) Dastur buziladi, chunki bu metod faqat
+							ingliz alifbosi bilan ishlaydi.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">3. Ushbu matematik misol nimani chiqaradi?</div>
+					<div class="code-block">console.log(2 + 2 + "2");</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q3" value="A" /> A) "222", chunki matn paydo bo'lishi bilan
+							hamma narsa qatorga (matnga) aylanib ketadi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q3" value="B" /> B) "42", chunki avval 2+2 qo'shilib 4
+							bo'ladi, keyin esa to'rtga "2" matni yopishib qoladi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q3" value="C" /> C) 6, chunki aqlli JavaScript tili matnli
+							ikkini o'zi oddiy songa aylantirib oladi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q3" value="D" /> D) Kompyuter xatolik beradi, chunki
+							sonlarni matn bilan aralashtirish qat'iyan taqiqlangan.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">4. Biz tsikl (takrorlanish) yozdik:</div>
+					<div class="code-block">for (let i = 10; i &lt; 5; i++) { console.log(i); }</div>
+					<div class="question-title">Bu tsikl ekranga necha marta son chiqaradi?</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q4" value="A" /> A) 5 marta (5 dan 10 gacha
+							sanaydi).</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q4" value="B" /> B) Cheksiz marta, to oyna qotib
+							qolguncha.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q4" value="C" /> C) Biror marta ham chiqarmaydi, chunki "10
+							soni 5 dan kichik" degan shart boshidanoq xato (yolg'on).</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q4" value="D" /> D) 10 marta, chunki sanash o'ndan
+							boshlanadi.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">5. Biz o'yin o'ynayapmiz va qiymatni o'zgartiryapmiz:</div>
+					<div class="code-block">let x = 10; x = x + 5; x = 20; console.log(x);</div>
+					<div class="question-title">Eng oxirida x nimaga teng bo'ladi?</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q5" value="A" /> A) 15, chunki biz boshlang'ich qiymatga
+							beshni qo'shdik.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q5" value="B" /> B) 35, chunki dastur koddagi uchala sonni
+							o'zi avtomatik qo'shib yuboradi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q5" value="C" /> C) 20, chunki o'zgaruvchi eski
+							hisob-kitoblarni shunchaki unutdi va uning ustiga yangi qiymat yozildi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q5" value="D" /> D) Xatolik beradi, chunki o'zgaruvchining
+							qiymatini faqat bir marta o'zgartirish mumkin.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">6. Bizda o'yinchining inventari (sumkasi) bor:</div>
+					<div class="code-block">
+						let inventory = ["Qilich", "Qalqon", "Eliksir"]; inventory[1] = "Kamon";
+						console.log(inventory);
+					</div>
+					<div class="question-title">Endi inventarimizda nimalar bor?</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q6" value="A" /> A) ["Qilich", "Qalqon", "Eliksir",
+							"Kamon"] (Kamon shunchaki ro'yxatning oxiriga qo'shilib qoldi).</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q6" value="B" /> B) ["Qilich", "Kamon", "Eliksir"] (Kamon
+							Qalqonning o'rnini egalladi, chunki Qalqonning indeksi 1 ga teng).</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q6" value="C" /> C) ["Kamon", "Qalqon", "Eliksir"] (Kamon
+							Qilichning o'rnini egalladi, chunki Qilich birinchi element edi).</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q6" value="D" /> D) Kvadrat qavslardan noto'g'ri
+							foydalanilgani uchun dastur xatolik beradi.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">7. Bizda o'yinchining ma'lumotlari yozilgan ob'ekt bor:</div>
+					<div class="code-block">
+						let player = { name: "Stiv", hp: 100 }; console.log(player.score);
+					</div>
+					<div class="question-title">
+						Biz ob'ektda umuman yo'q bo'lgan ochkoni (score) bilmoqchimiz. Nima sodir bo'ladi?
+					</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q7" value="A" /> A) 0 chiqaradi, chunki noma'lum sonlar
+							doim nolga aylanadi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q7" value="B" /> B) undefined chiqaradi, chunki ob'ekt
+							ichida bunday xususiyat umuman yo'q.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q7" value="C" /> C) null chiqaradi, chunki ob'ekt qutisi
+							yarimta bo'sh.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q7" value="D" /> D) Dastur butunlay buziladi va konsolda
+							qizil xatolik chiqaradi.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">8. Massivlardagi pop() metodi nima uchun kerak?</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q8" value="A" /> A) U ro'yxatning boshidagi eng birinchi
+							elementni o'chirib tashlaydi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q8" value="B" /> B) U ro'yxatning eng oxiriga yangi element
+							qo'shadi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q8" value="C" /> C) U ro'yxatning oxiridagi eng so'nggi
+							elementni o'chirib tashlaydi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q8" value="D" /> D) U ro'yxatdagi barcha elementlarni
+							tasodifiy (aralash) tartibda almashtirib tashlaydi.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">9. Biz saytga kirish uchun yoshni tekshirmoqchimiz:</div>
+					<div class="code-block">let age = 15; if (age = 10) { console.log("Kirish yopiq"); }</div>
+					<div class="question-title">
+						Bu yerdagi asosiy texnik ayyorlik yoki mantiqiy xato nimada?
+					</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q9" value="A" /> A) Biz 10 sonini o'zlashtirib qo'yadigan
+							bitta "=" belgisidan foydalandik, tekshirish uchun esa "==" yozish kerak edi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q9" value="B" /> B) "Kirish yopiq" so'zi o'zbekcha
+							yozilgan, konsol esa faqat inglizcha matnni tushunadi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q9" value="C" /> C) 10 soni 15 dan kichik, shuning uchun
+							dastur kodning bu qismini shunchaki o'tkazib yuboradi.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q9" value="D" /> D) Dumaloq qavslar ichidagi 10 sonining
+							atrofida albatta qo'shtirnoqlar bo'lishi kerak.</label
+						>
+					</div>
+				</div>
+
+				<div class="question-card">
+					<div class="question-title">10. Bizda matn qatori bor:</div>
+					<div class="code-block">
+						let animals = "Mushuk, It, Qush"; let list = animals.split(", ");
+					</div>
+					<div class="question-title">
+						split metodi bizning oddiy animals qatorimizni nimaga aylantirib beradi?
+					</div>
+					<div class="options">
+						<label class="option-label"
+							><input type="radio" name="q10" value="A" /> A) Barcha so'zlar yopishib ketgan yangi
+							qatorga: "MushukItQush".</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q10" value="B" /> B) Uchta alohida elementdan iborat
+							massivga: ["Mushuk", "It", "Qush"].</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q10" value="C" /> C) Barcha vergul va probellar o'chirilib
+							tashlangan bitta uzun so'zga.</label
+						>
+						<label class="option-label"
+							><input type="radio" name="q10" value="D" /> D) Har bir hayvonga o'zining shaxsiy
+							raqami beriladigan ob'ektga.</label
+						>
+					</div>
+				</div>
+
+				<div class="btn-container">
+					<button type="button" id="prevBtn" class="action-btn">⬅️ Oldingi savol</button>
+					<button type="button" id="nextBtn" class="action-btn">Keyingi savol ➡️</button>
+					<button type="submit" id="submitBtn" class="action-btn">Testni yakunlash ✅</button>
+				</div>
+			</form>
+		</div>
+
+		<script>
+			document.addEventListener('DOMContentLoaded', function () {
+				const questions = document.querySelectorAll('.question-card');
+				const prevBtn = document.getElementById('prevBtn');
+				const nextBtn = document.getElementById('nextBtn');
+				const submitBtn = document.getElementById('submitBtn');
+				const progressText = document.getElementById('progressText');
+				let currentIndex = 0;
+
+				function updateUI() {
+					questions.forEach((q, index) => {
+						q.classList.remove('active');
+						if (index === currentIndex) {
+							q.classList.add('active');
+						}
+					});
+
+					progressText.innerText = `Savol ${currentIndex + 1} / ${questions.length}`;
+
+					if (currentIndex === 0) {
+						prevBtn.style.display = 'none';
+					} else {
+						prevBtn.style.display = 'block';
+					}
+
+					if (currentIndex === questions.length - 1) {
+						nextBtn.style.display = 'none';
+						submitBtn.style.display = 'block';
+					} else {
+						nextBtn.style.display = 'block';
+						submitBtn.style.display = 'none';
+					}
+				}
+
+				prevBtn.addEventListener('click', () => {
+					if (currentIndex > 0) {
+						currentIndex--;
+						updateUI();
+						window.scrollTo({ top: 0, behavior: 'smooth' });
+					}
+				});
+
+				nextBtn.addEventListener('click', () => {
+					if (currentIndex < questions.length - 1) {
+						currentIndex++;
+						updateUI();
+						window.scrollTo({ top: 0, behavior: 'smooth' });
+					}
+				});
+
+				document.getElementById('quizForm').addEventListener('submit', function (e) {
+					e.preventDefault();
+					// Yusuf ustoz va 300+ o'quvchilari uchun tabrik xabari!
+					alert(
+						"Barakalla! Test muvaffaqiyatli topshirildi. Yusuf ustoz natijalarni tekshiradi. Katta jamoamizdagi 300 dan ortiq o'quvchilar qatorida senga ham omad! 🌟",
+					);
+					window.scrollTo({ top: 0, behavior: 'smooth' });
+				});
+
+				updateUI();
+			});
+		</script>
+	</body>
+</html>
+
+```
